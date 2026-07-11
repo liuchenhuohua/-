@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
-import { beforeEach, expect, it } from 'vitest'
+import { StrictMode, type ReactNode } from 'react'
+import { beforeEach, expect, it, vi } from 'vitest'
 import { DATA_VERSION, STORAGE_KEY } from '../domain/storage'
 import { useQuiz } from './useQuiz'
 
@@ -41,4 +42,37 @@ it('reports storage failure without blocking answers', () => {
   act(() => result.current.answer('pace-1', 'pace-1-1'))
   expect(result.current.answers).toEqual({ 'pace-1': 'pace-1-1' })
   expect(result.current.storageAvailable).toBe(false)
+})
+
+it('keeps the quiz usable when the localStorage getter throws', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage')!
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    get: () => { throw new DOMException('blocked', 'SecurityError') },
+  })
+
+  try {
+    const { result } = renderHook(() => useQuiz())
+    expect(result.current.storageAvailable).toBe(false)
+    act(() => result.current.answer('pace-1', 'pace-1-1'))
+    expect(result.current.currentIndex).toBe(1)
+    expect(result.current.answers).toEqual({ 'pace-1': 'pace-1-1' })
+    expect(result.current.storageAvailable).toBe(false)
+  } finally {
+    Object.defineProperty(window, 'localStorage', descriptor)
+  }
+})
+
+it('writes once per action under StrictMode', () => {
+  const storage = {
+    getItem: vi.fn(() => null),
+    setItem: vi.fn(),
+    removeItem: vi.fn(),
+  } as unknown as Storage
+  const wrapper = ({ children }: { children: ReactNode }) => <StrictMode>{children}</StrictMode>
+  const { result } = renderHook(() => useQuiz(storage), { wrapper })
+
+  act(() => result.current.answer('pace-1', 'pace-1-1'))
+
+  expect(storage.setItem).toHaveBeenCalledTimes(1)
 })
