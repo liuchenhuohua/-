@@ -1,0 +1,44 @@
+import { act, renderHook } from '@testing-library/react'
+import { beforeEach, expect, it } from 'vitest'
+import { DATA_VERSION, STORAGE_KEY } from '../domain/storage'
+import { useQuiz } from './useQuiz'
+
+beforeEach(() => localStorage.clear())
+
+it('records the answer and advances one question', () => {
+  const { result } = renderHook(() => useQuiz())
+  act(() => result.current.answer('pace-1', 'pace-1-1'))
+  expect(result.current.answers).toEqual({ 'pace-1': 'pace-1-1' })
+  expect(result.current.currentIndex).toBe(1)
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({ version: DATA_VERSION, currentIndex: 1, answers: { 'pace-1': 'pace-1-1' } })
+})
+
+it('back never moves below zero', () => {
+  const { result } = renderHook(() => useQuiz())
+  act(() => result.current.back())
+  expect(result.current.currentIndex).toBe(0)
+})
+
+it('restores saved state on mount', () => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: DATA_VERSION, currentIndex: 3, answers: { 'pace-1': 'pace-1-2' } }))
+  const { result } = renderHook(() => useQuiz())
+  expect(result.current.currentIndex).toBe(3)
+  expect(result.current.answers).toEqual({ 'pace-1': 'pace-1-2' })
+})
+
+it('reset clears memory and storage', () => {
+  const { result } = renderHook(() => useQuiz())
+  act(() => result.current.answer('pace-1', 'pace-1-1'))
+  act(() => result.current.reset())
+  expect(result.current.currentIndex).toBe(0)
+  expect(result.current.answers).toEqual({})
+  expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+})
+
+it('reports storage failure without blocking answers', () => {
+  const storage = { getItem: () => null, setItem: () => { throw new Error('quota') }, removeItem: () => undefined } as unknown as Storage
+  const { result } = renderHook(() => useQuiz(storage))
+  act(() => result.current.answer('pace-1', 'pace-1-1'))
+  expect(result.current.answers).toEqual({ 'pace-1': 'pace-1-1' })
+  expect(result.current.storageAvailable).toBe(false)
+})
