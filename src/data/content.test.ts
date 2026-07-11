@@ -47,4 +47,8 @@ describe('quiz content', () => {
     expect(new Set(HIDDEN_TRAITS.map((trait) => `${trait.dimension}:${trait.direction}`)).size).toBe(8)
     expect(HIDDEN_TRAITS.every((trait) => trait.name && trait.description)).toBe(true)
   })
+
+  it('does not contain the mistaken anchor copy', () => {
+    expect(JSON.stringify({ personas: PERSONAS, hiddenTraits: HIDDEN_TRAITS })).not.toContain('锨点')
+  })
 })
