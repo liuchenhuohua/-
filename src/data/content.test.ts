@@ -51,4 +51,9 @@ describe('quiz content', () => {
   it('does not contain the mistaken anchor copy', () => {
     expect(JSON.stringify({ personas: PERSONAS, hiddenTraits: HIDDEN_TRAITS })).not.toContain('锨点')
   })
+
+  it('uses natural copy for the third pace-2 choice', () => {
+    const question = QUESTIONS.find(({ id }) => id === 'pace-2')
+    expect(question?.choices[2].text).toBe('当晚分享一个轻松的小趣事')
+  })
 })
