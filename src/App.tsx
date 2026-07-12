@@ -12,7 +12,9 @@ type Screen = 'home' | 'quiz' | 'calculating' | 'result'
 
 export default function App() {
   const quiz = useQuiz()
-  const [screen, setScreen] = useState<Screen>('home')
+  const [screen, setScreen] = useState<Screen>(() =>
+    quiz.currentIndex > 0 && quiz.currentIndex < QUESTIONS.length ? 'quiz' : 'home',
+  )
   const [result, setResult] = useState<QuizResult | null>(null)
 
   useEffect(() => {

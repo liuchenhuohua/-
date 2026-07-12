@@ -50,7 +50,7 @@ it('shows a calculating state for one second after all 20 answers', () => {
     expect(screen.getByRole('heading', { name: question.prompt })).toBeInTheDocument()
     fireClick(screen.getByRole('button', { name: /\u9009\u9879 A/ }))
   }
-  expect(screen.getByRole('status')).toHaveTextContent('\u6b63\u5728\u8ba1\u7b97\u4f60\u7684\u5fc3\u52a8\u4eba\u683c')
+  expect(screen.getByRole('status')).toHaveTextContent('正在分析你的心动信号')
   expect(screen.queryByText('\u7ed3\u679c\u5df2\u751f\u6210')).not.toBeInTheDocument()
   act(() => vi.advanceTimersByTime(999))
   expect(screen.getByRole('status')).toBeInTheDocument()
