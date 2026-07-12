@@ -26,6 +26,18 @@ afterEach(() => {
 it('shows complete result content and disclaimer', () => {
   render(<ResultScreen result={fixtureResult} onRestart={vi.fn()} />)
   expect(screen.getByRole('heading', { name: '心动冲锋手' })).toBeInTheDocument()
+  expect(screen.getByText(/你对心动的反应速度很快/)).toBeInTheDocument()
+  expect(screen.getByText('隐藏特质 · 边界感满格')).toBeInTheDocument()
+  expect(screen.getByText('你懂得为彼此留白，也把自愿的靠近看得很重。')).toBeInTheDocument()
+  for (const strength of ['坦率清晰', '行动力强', '敢于推进关系']) {
+    expect(screen.getByText(strength)).toBeInTheDocument()
+  }
+  for (const pitfall of ['容易跑得过快', '可能过早加满期待']) {
+    expect(screen.getByText(pitfall)).toBeInTheDocument()
+  }
+  for (const advice of ['主动后给对方回应空间', '用提问代替预设', '区分心动与真正合适']) {
+    expect(screen.getByText(advice)).toBeInTheDocument()
+  }
   expect(screen.getByText('本测试仅供娱乐与自我探索')).toBeInTheDocument()
   expect(screen.getAllByRole('progressbar')).toHaveLength(4)
 })

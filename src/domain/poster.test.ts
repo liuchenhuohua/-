@@ -23,7 +23,11 @@ it('draws a 1080 by 1440 poster with all result sections', async () => {
   expect([canvas.width, canvas.height]).toEqual([1080, 1440])
   expect(drawnText.join('')).toContain('心动人格研究所')
   expect(drawnText.join('')).toContain('心动冲锋手')
+  expect(drawnText.join('')).toContain('喜欢不必排队，真诚可以先到。')
   expect(drawnText.join('')).toContain('边界感满格')
+  for (const summary of ['心动节奏  8', '表达浓度  5', '亲密距离  -3', '新鲜偏好  -1']) {
+    expect(drawnText.join('')).toContain(summary)
+  }
   expect(context.fillText).toHaveBeenCalledWith(expect.any(String), expect.any(Number), expect.any(Number))
 })
 
