@@ -33,3 +33,10 @@ Repository-local Node entry points were used instead of the global `npm` launche
 - Reformatted the four production modules into maintainable multi-line components and functions.
 - Removed duplicate display-name maps and now uses canonical persona/trait names plus `persona.shareText` from the content source.
 - Re-ran the targeted 5-test suite, full 35-test suite, TypeScript build, and Vite production build after the review changes; all passed.
+
+## Final review follow-up
+
+- Added an explicit result-screen assertion for the persona quote.
+- Resolved each dimension progress bar by its accessible name and asserted `aria-valuemin=-10`, `aria-valuemax=10`, and the fixture's actual `aria-valuenow` score.
+- `node.exe node_modules/vitest/vitest.mjs run src/components/ResultScreen.test.tsx`: PASS, 1 file and 3/3 tests.
+- `node.exe node_modules/typescript/bin/tsc -b`: PASS.

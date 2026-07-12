@@ -26,6 +26,7 @@ afterEach(() => {
 it('shows complete result content and disclaimer', () => {
   render(<ResultScreen result={fixtureResult} onRestart={vi.fn()} />)
   expect(screen.getByRole('heading', { name: '心动冲锋手' })).toBeInTheDocument()
+  expect(screen.getByText('喜欢不必排队，真诚可以先到。')).toBeInTheDocument()
   expect(screen.getByText(/你对心动的反应速度很快/)).toBeInTheDocument()
   expect(screen.getByText('隐藏特质 · 边界感满格')).toBeInTheDocument()
   expect(screen.getByText('你懂得为彼此留白，也把自愿的靠近看得很重。')).toBeInTheDocument()
@@ -39,7 +40,18 @@ it('shows complete result content and disclaimer', () => {
     expect(screen.getByText(advice)).toBeInTheDocument()
   }
   expect(screen.getByText('本测试仅供娱乐与自我探索')).toBeInTheDocument()
-  expect(screen.getAllByRole('progressbar')).toHaveLength(4)
+  const dimensions = {
+    心动节奏: 8,
+    亲密距离: -3,
+    表达浓度: 5,
+    新鲜偏好: -1,
+  }
+  for (const [name, score] of Object.entries(dimensions)) {
+    const progressbar = screen.getByRole('progressbar', { name })
+    expect(progressbar).toHaveAttribute('aria-valuemin', '-10')
+    expect(progressbar).toHaveAttribute('aria-valuemax', '10')
+    expect(progressbar).toHaveAttribute('aria-valuenow', String(score))
+  }
 })
 
 it('keeps copy sharing available when poster drawing fails', async () => {
