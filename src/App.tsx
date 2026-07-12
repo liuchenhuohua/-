@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CalculatingScreen } from './components/CalculatingScreen'
 import { HomeScreen } from './components/HomeScreen'
 import { QuizScreen } from './components/QuizScreen'
+import { ResultScreen } from './components/ResultScreen'
 import { QUESTIONS } from './data/questions'
 import { scoreQuiz } from './domain/scoring'
 import type { AnswerMap, QuizResult } from './domain/types'
@@ -34,6 +35,8 @@ export default function App() {
     }
   }
 
+  const restart = () => { quiz.reset(); setResult(null); setScreen('home') }
+
   return (
     <main className="app-shell">
       {screen === 'home' && <HomeScreen onStart={start} />}
@@ -46,12 +49,7 @@ export default function App() {
         />
       )}
       {screen === 'calculating' && <CalculatingScreen />}
-      {screen === 'result' && result && (
-        <section className="card result-placeholder" aria-labelledby="result-title">
-          <p className="eyebrow">LOVE PROFILE</p>
-          <h1 id="result-title">&#x7ED3;&#x679C;&#x5DF2;&#x751F;&#x6210;</h1>
-        </section>
-      )}
+      {screen === 'result' && result && <ResultScreen result={result} onRestart={restart} />}
     </main>
   )
 }

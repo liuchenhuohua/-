@@ -1,0 +1,27 @@
+# Task 5 Report
+
+## Status
+
+Complete. Implemented the full result screen, four accessible dimension bars, Canvas poster generation and download, copy sharing with a selectable-text fallback, responsive result styling, and restart wiring that clears quiz progress.
+
+## Commit
+
+`feat: add results sharing and poster`
+
+## Self-review
+
+- Persona and hidden-trait records are resolved once per result render, with a safe unavailable state for invalid IDs.
+- The result includes the quote, description, strengths, pitfalls, advice, disclaimer, four labeled progress bars, share controls, and restart control.
+- Poster drawing sets a 1080 by 1440 canvas, paints the required gradient, wraps measured Chinese text, and reports a neutral `canvas-unavailable` error when no 2D context exists.
+- Poster failure leaves copy sharing enabled; missing or rejected Clipboard API access exposes selectable fallback text and keyboard/long-press instructions.
+- Restart delegates to `quiz.reset()`, which clears persisted progress, then clears the result and returns home.
+- Generated `dist/`, `node_modules/`, and TypeScript build-info artifacts were not committed.
+
+## Verification
+
+- `node .\\node_modules\\vitest\\vitest.mjs run src/components/ResultScreen.test.tsx src/domain/poster.test.ts`: PASS, 2 files and 5/5 tests.
+- `node .\\node_modules\\vitest\\vitest.mjs run`: PASS, 8 files and 35/35 tests.
+- `node .\\node_modules\\typescript\\bin\\tsc -b`: PASS.
+- `node .\\node_modules\\vite\\bin\\vite.js build`: PASS, 41 modules transformed.
+
+Repository-local Node entry points were used instead of the global `npm` launcher. Vite/esbuild verification required sandbox escalation because the sandbox denied parent-directory reads for the worktree config.

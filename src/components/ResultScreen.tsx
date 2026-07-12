@@ -1,0 +1,6 @@
+import { HIDDEN_TRAITS,PERSONAS } from '../data/personas'
+import type { QuizResult } from '../domain/types'
+import { DimensionBars } from './DimensionBars'
+import { ShareActions } from './ShareActions'
+const names:Record<string,string>={'heart-initiator':'心动冲锋手','boundary-pro':'边界感满格'}
+export function ResultScreen({result,onRestart}:{result:QuizResult;onRestart:()=>void}){const p=PERSONAS.find(x=>x.id===result.personaId),t=HIDDEN_TRAITS.find(x=>x.id===result.hiddenTraitId);if(!p||!t)return <section className="card"><h1>结果暂不可用</h1></section>;return <section className="card result-screen"><p className="eyebrow">LOVE PROFILE</p><h1>{names[p.id]??p.name}</h1><blockquote>{p.quote}</blockquote><p className="lead">{p.description}</p><div className="trait"><strong>隐藏特质 · {names[t.id]??t.name}</strong><p>{t.description}</p></div><DimensionBars scores={result.scores}/><div className="result-lists"><section><h2>你的闪光点</h2><ul>{p.strengths.map(x=><li key={x}>{x}</li>)}</ul></section><section><h2>容易踩的坑</h2><ul>{p.pitfalls.map(x=><li key={x}>{x}</li>)}</ul></section><section><h2>心动建议</h2><ol>{p.advice.map(x=><li key={x}>{x}</li>)}</ol></section></div><ShareActions result={result}/><button className="back-button restart" onClick={onRestart}>重新测试</button><p className="notice">本测试仅供娱乐与自我探索</p></section>}

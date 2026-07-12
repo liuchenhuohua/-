@@ -55,7 +55,7 @@ it('shows a calculating state for one second after all 20 answers', () => {
   act(() => vi.advanceTimersByTime(999))
   expect(screen.getByRole('status')).toBeInTheDocument()
   act(() => vi.advanceTimersByTime(1))
-  expect(screen.getByText('\u7ed3\u679c\u5df2\u751f\u6210')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '\u91cd\u65b0\u6d4b\u8bd5' })).toBeInTheDocument()
 })
 
 function fireClick(element: HTMLElement) {
