@@ -20,6 +20,24 @@ it('back never moves below zero', () => {
   expect(result.current.currentIndex).toBe(0)
 })
 
+it('restores the current question after going back while preserving the answered prefix', () => {
+  const first = renderHook(() => useQuiz())
+  act(() => first.result.current.answer('pace-1', 'pace-1-1'))
+  act(() => first.result.current.answer('pace-2', 'pace-2-2'))
+  act(() => first.result.current.answer('pace-3', 'pace-3-3'))
+  act(() => first.result.current.back())
+  expect(first.result.current.currentIndex).toBe(2)
+  first.unmount()
+
+  const restored = renderHook(() => useQuiz())
+  expect(restored.result.current.currentIndex).toBe(2)
+  expect(restored.result.current.answers).toEqual({
+    'pace-1': 'pace-1-1',
+    'pace-2': 'pace-2-2',
+    'pace-3': 'pace-3-3',
+  })
+})
+
 it('restores saved state on mount', () => {
   const answers = {
     'pace-1': 'pace-1-2',

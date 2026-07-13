@@ -2,6 +2,7 @@ import { QUESTIONS } from '../data/questions'
 
 interface QuizScreenProps {
   currentIndex: number
+  selectedChoiceId?: string
   storageAvailable: boolean
   onAnswer: (questionId: string, choiceId: string) => void
   onBack: () => void
@@ -9,7 +10,7 @@ interface QuizScreenProps {
 
 const choiceLabels = ['A', 'B', 'C', 'D']
 
-export function QuizScreen({ currentIndex, storageAvailable, onAnswer, onBack }: QuizScreenProps) {
+export function QuizScreen({ currentIndex, selectedChoiceId, storageAvailable, onAnswer, onBack }: QuizScreenProps) {
   const question = QUESTIONS[currentIndex]
   if (!question) return null
 
@@ -33,10 +34,11 @@ export function QuizScreen({ currentIndex, storageAvailable, onAnswer, onBack }:
       <div className="choices">
         {question.choices.map((choice, index) => (
           <button
-            className="choice-button"
+            className={`choice-button${choice.id === selectedChoiceId ? ' selected' : ''}`}
             type="button"
             key={choice.id}
             aria-label={`\u9009\u9879 ${choiceLabels[index]}\uff1a${choice.text}`}
+            aria-pressed={choice.id === selectedChoiceId}
             onClick={() => onAnswer(question.id, choice.id)}
           >
             <span aria-hidden="true" className="choice-letter">{choiceLabels[index]}</span>

@@ -55,6 +55,7 @@ export default function App() {
       {screen === 'quiz' && (
         <QuizScreen
           currentIndex={quiz.currentIndex}
+          selectedChoiceId={quiz.answers[QUESTIONS[quiz.currentIndex]?.id]}
           storageAvailable={quiz.storageAvailable}
           onAnswer={selectAnswer}
           onBack={quiz.back}

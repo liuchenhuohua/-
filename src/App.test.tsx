@@ -22,6 +22,7 @@ it('starts, answers, and moves back with accessible controls', async () => {
   expect(screen.getByText('\u7b2c 2 / 20 \u9898')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: '\u4e0a\u4e00\u9898' }))
   expect(screen.getByText('\u7b2c 1 / 20 \u9898')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /\u9009\u9879 A/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 it('warns when progress cannot be stored while keeping answers usable', async () => {

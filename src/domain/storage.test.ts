@@ -14,6 +14,20 @@ describe('quiz progress storage', () => {
     expect(loadProgress(localStorage)).toEqual(progress)
   })
 
+  it('loads a position within a longer contiguous answered prefix', () => {
+    const progress = {
+      version: DATA_VERSION,
+      currentIndex: 1,
+      answers: {
+        'pace-1': 'pace-1-1',
+        'pace-2': 'pace-2-2',
+        'pace-3': 'pace-3-3',
+      },
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
+    expect(loadProgress(localStorage)).toEqual(progress)
+  })
+
   it.each([
     { version: 99, currentIndex: 0, answers: {} },
     { version: DATA_VERSION, currentIndex: -1, answers: {} },

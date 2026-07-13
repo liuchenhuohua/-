@@ -37,6 +37,24 @@ test('restores the fourth question after answering three and refreshing', async 
   await expect(page.getByText('第 4 / 20 题')).toBeVisible()
 })
 
+test('preserves later answers after back, reload, and modification through scoring', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'One full back-and-edit regression flow is sufficient')
+  await page.goto('/')
+  await page.getByRole('button', { name: '开始测试' }).click()
+  for (let number = 1; number <= 3; number += 1) {
+    await page.getByRole('button', { name: /选项 A/ }).click()
+  }
+  await page.getByRole('button', { name: '上一题' }).click()
+  await page.reload()
+  await expect(page.getByText('第 3 / 20 题')).toBeVisible()
+  await expect(page.getByRole('button', { name: /选项 A/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /选项 B/ }).click()
+  for (let number = 4; number <= 20; number += 1) {
+    await page.getByRole('button', { name: /选项 A/ }).click()
+  }
+  await expect(page.getByText('本测试仅供娱乐与自我探索')).toBeVisible()
+})
+
 test('returns home when saved progress is corrupt', async ({ page }) => {
   const pageErrors: Error[] = []
   page.on('pageerror', (error) => pageErrors.push(error))

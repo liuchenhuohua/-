@@ -23,10 +23,10 @@ function isValidProgress(value: unknown): value is QuizProgress {
   if (!isRecord(value.answers)) return false
   const answers = value.answers
   const entries = Object.entries(answers)
-  if (entries.length !== currentIndex) return false
+  if (currentIndex > entries.length || entries.length > QUESTIONS.length) return false
   return QUESTIONS.every((question, index) => {
     const choiceId = answers[question.id]
-    if (index >= currentIndex) return choiceId === undefined
+    if (index >= entries.length) return choiceId === undefined
     return typeof choiceId === 'string' && question.choices.some((choice) => choice.id === choiceId)
   })
 }
