@@ -15,6 +15,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'tablet-768x1024', use: { browserName: 'chromium', viewport: { width: 768, height: 1024 } } },
     { name: 'mobile-390x844', use: { browserName: 'chromium', viewport: { width: 390, height: 844 } } },
   ],
 })

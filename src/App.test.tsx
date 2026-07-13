@@ -58,6 +58,27 @@ it('shows a calculating state for one second after all 20 answers', () => {
   expect(screen.getByRole('button', { name: '\u91cd\u65b0\u6d4b\u8bd5' })).toBeInTheDocument()
 })
 
+it('returns home with a visible recovery action when final scoring rejects the answers', () => {
+  render(<App />)
+  fireClick(screen.getByRole('button', { name: '\u5f00\u59cb\u6d4b\u8bd5' }))
+  for (const _question of QUESTIONS.slice(0, -1)) {
+    fireClick(screen.getByRole('button', { name: /\u9009\u9879 A/ }))
+    expect(localStorage.getItem('heart-persona:progress')).not.toBeNull()
+  }
+
+  const finalQuestion = QUESTIONS.at(-1)!
+  const originalChoices = finalQuestion.choices
+  try {
+    finalQuestion.choices = originalChoices.slice(1)
+    fireClick(screen.getByRole('button', { name: /\u9009\u9879 A/ }))
+    expect(screen.getByRole('alert')).toHaveTextContent('\u7b54\u9898\u8bb0\u5f55\u65e0\u6cd5\u6062\u590d\uff0c\u8bf7\u91cd\u65b0\u5f00\u59cb\u6d4b\u8bd5')
+    expect(screen.getByRole('button', { name: '\u5f00\u59cb\u6d4b\u8bd5' })).toBeInTheDocument()
+    expect(localStorage.getItem('heart-persona:progress')).toBeNull()
+  } finally {
+    finalQuestion.choices = originalChoices
+  }
+})
+
 function fireClick(element: HTMLElement) {
   act(() => element.click())
 }

@@ -16,6 +16,7 @@ export default function App() {
     quiz.currentIndex > 0 && quiz.currentIndex < QUESTIONS.length ? 'quiz' : 'home',
   )
   const [result, setResult] = useState<QuizResult | null>(null)
+  const [recoveryMessage, setRecoveryMessage] = useState('')
 
   useEffect(() => {
     if (screen !== 'calculating') return
@@ -25,6 +26,7 @@ export default function App() {
 
   const start = () => {
     if (quiz.currentIndex >= QUESTIONS.length) quiz.reset()
+    setRecoveryMessage('')
     setScreen('quiz')
   }
 
@@ -32,8 +34,15 @@ export default function App() {
     const finalAnswers: AnswerMap = { ...quiz.answers, [questionId]: choiceId }
     quiz.answer(questionId, choiceId)
     if (quiz.currentIndex === QUESTIONS.length - 1) {
-      setResult(scoreQuiz(finalAnswers))
-      setScreen('calculating')
+      try {
+        setResult(scoreQuiz(finalAnswers))
+        setScreen('calculating')
+      } catch {
+        quiz.reset()
+        setResult(null)
+        setRecoveryMessage('答题记录无法恢复，请重新开始测试')
+        setScreen('home')
+      }
     }
   }
 
@@ -42,6 +51,7 @@ export default function App() {
   return (
     <main className="app-shell">
       {screen === 'home' && <HomeScreen onStart={start} />}
+      {screen === 'home' && recoveryMessage && <p className="storage-warning" role="alert">{recoveryMessage}</p>}
       {screen === 'quiz' && (
         <QuizScreen
           currentIndex={quiz.currentIndex}

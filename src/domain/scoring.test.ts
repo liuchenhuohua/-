@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS } from '../data/questions'
-import { scoreQuiz } from './scoring'
+import { scoreQuiz, scoreQuizWithQuestions } from './scoring'
 
 const BALANCED_CHOICES = [0, 0, 3, 2, 2]
 
@@ -61,5 +61,25 @@ describe('scoreQuiz', () => {
     const answers = Object.fromEntries(QUESTIONS.map((question) => [question.id, 'unknown']))
 
     expect(() => scoreQuiz(answers)).toThrow('答案数据无效，请重新测试')
+  })
+
+  it('normalizes equal relative tendencies across dimensions with different reachable ranges', () => {
+    const questions = QUESTIONS.map((question) => question.primary !== 'pace' ? question : {
+      ...question,
+      choices: question.choices.map((choice) => ({
+        ...choice,
+        weights: { pace: (choice.weights.pace ?? 0) * 2 },
+      })),
+    })
+    const answers = answersByDimension({
+      pace: [2, 2, 2, 2, 2],
+      distance: [2, 2, 2, 2, 2],
+    })
+
+    const result = scoreQuizWithQuestions(answers, questions)
+
+    expect(result.scores.pace).toBe(5)
+    expect(result.scores.distance).toBe(5)
+    expect(result.rankedDimensions.slice(0, 2)).toEqual(['pace', 'distance'])
   })
 })

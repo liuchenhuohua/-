@@ -5,7 +5,11 @@ describe('quiz progress storage', () => {
   beforeEach(() => localStorage.clear())
 
   it('loads valid progress for the current data version', () => {
-    const progress = { version: DATA_VERSION, currentIndex: 2, answers: { 'pace-1': 'pace-1-1' } }
+    const progress = {
+      version: DATA_VERSION,
+      currentIndex: 2,
+      answers: { 'pace-1': 'pace-1-1', 'pace-2': 'pace-2-1' },
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
     expect(loadProgress(localStorage)).toEqual(progress)
   })
@@ -16,6 +20,11 @@ describe('quiz progress storage', () => {
     { version: DATA_VERSION, currentIndex: 1.5, answers: {} },
     { version: DATA_VERSION, currentIndex: 0, answers: [] },
     { version: DATA_VERSION, currentIndex: 0, answers: { 'pace-1': 1 } },
+    { version: DATA_VERSION, currentIndex: 21, answers: {} },
+    { version: DATA_VERSION, currentIndex: 2, answers: { 'pace-1': 'pace-1-1' } },
+    { version: DATA_VERSION, currentIndex: 1, answers: { 'pace-2': 'pace-2-1' } },
+    { version: DATA_VERSION, currentIndex: 1, answers: { 'pace-1': 'unknown-choice' } },
+    { version: DATA_VERSION, currentIndex: 1, answers: { 'unknown-question': 'pace-1-1' } },
   ])('rejects and clears invalid progress: %o', (progress) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
     expect(loadProgress(localStorage)).toBeNull()

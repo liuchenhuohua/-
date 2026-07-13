@@ -21,10 +21,15 @@ it('back never moves below zero', () => {
 })
 
 it('restores saved state on mount', () => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: DATA_VERSION, currentIndex: 3, answers: { 'pace-1': 'pace-1-2' } }))
+  const answers = {
+    'pace-1': 'pace-1-2',
+    'pace-2': 'pace-2-3',
+    'pace-3': 'pace-3-4',
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: DATA_VERSION, currentIndex: 3, answers }))
   const { result } = renderHook(() => useQuiz())
   expect(result.current.currentIndex).toBe(3)
-  expect(result.current.answers).toEqual({ 'pace-1': 'pace-1-2' })
+  expect(result.current.answers).toEqual(answers)
 })
 
 it('reset clears memory and storage', () => {

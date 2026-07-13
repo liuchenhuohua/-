@@ -1,4 +1,5 @@
 import type { AnswerMap } from './types'
+import { QUESTIONS } from '../data/questions'
 
 export const DATA_VERSION = 1
 export const STORAGE_KEY = 'heart-persona:progress'
@@ -16,11 +17,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isValidProgress(value: unknown): value is QuizProgress {
   if (!isRecord(value)) return false
   if (value.version !== DATA_VERSION) return false
-  if (!Number.isInteger(value.currentIndex) || (value.currentIndex as number) < 0) return false
+  if (!Number.isInteger(value.currentIndex)) return false
+  const currentIndex = value.currentIndex as number
+  if (currentIndex < 0 || currentIndex > QUESTIONS.length) return false
   if (!isRecord(value.answers)) return false
-  return Object.entries(value.answers).every(
-    ([questionId, choiceId]) => questionId.length > 0 && typeof choiceId === 'string' && choiceId.length > 0,
-  )
+  const answers = value.answers
+  const entries = Object.entries(answers)
+  if (entries.length !== currentIndex) return false
+  return QUESTIONS.every((question, index) => {
+    const choiceId = answers[question.id]
+    if (index >= currentIndex) return choiceId === undefined
+    return typeof choiceId === 'string' && question.choices.some((choice) => choice.id === choiceId)
+  })
 }
 
 function removeSafely(storage: Storage): void {

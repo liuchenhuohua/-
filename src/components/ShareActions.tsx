@@ -23,8 +23,10 @@ export function ShareActions({ result }: { result: QuizResult }) {
       const anchor = document.createElement('a')
       anchor.href = url
       anchor.download = '心动人格研究所-结果.png'
+      document.body.append(anchor)
       anchor.click()
-      URL.revokeObjectURL(url)
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 0)
     } catch {
       setMessage('海报生成失败，你仍可以复制分享文案')
     }
